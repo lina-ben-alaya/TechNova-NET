@@ -1,0 +1,144 @@
+==============================================================
+ COMMENT TESTER QUE SOC-GUARDIAN FONCTIONNE
+ Projet TechNova-NET - ISET Nabeul - RSI31
+==============================================================
+
+Trois niveaux de test, du plus simple au plus complet.
+
+
+--------------------------------------------------------------
+TEST 1 - LE SCRIPT FONCTIONNE (2 minutes, sans GNS3)
+--------------------------------------------------------------
+ 1. Ouvrir le dossier Bureau\TechNova_GNS3\SOC-Guardian\scripts
+ 2. Cliquer dans la barre d'adresse de l'Explorateur, taper cmd, puis Entree
+    (une invite de commandes s'ouvre dans ce dossier).
+ 3. Taper :
+
+      python soc_guardian_analyse.py ..\Logs\technova_syslog_2026-11-19.log
+
+ RESULTAT ATTENDU :
+   "34 evenements analyses - 4 incident(s)", puis le tableau
+   INC-20261119-01 a 04 : 2 incidents MOYENNE et 2 CRITIQUE.
+
+
+--------------------------------------------------------------
+TEST 2 - DETECTION EN DIRECT SUR LA MAQUETTE (15 minutes)
+--------------------------------------------------------------
+C'est le vrai test : nouvelles attaques, nouveaux journaux, nouvelle analyse.
+
+a) PREPARER
+ 1. Ouvrir le projet dans GNS3, cliquer sur Start all, attendre 3 minutes.
+ 2. Sur SRV-DHCP-DNS, mettre l'heure (adapter la date et l'heure du moment) :
+
+      clock set 10:00:00 20 November 2026
+
+    Les autres equipements prennent l'heure par NTP au bout de quelques
+    minutes. Si l'heure de FW-SIEGE est encore fausse, faire le meme
+    "clock set" directement sur FW-SIEGE.
+ 3. Sur FW-SIEGE, puis sur SW-CORE, vider le journal pour partir de zero :
+
+      clear logging        (puis Entree pour confirmer)
+
+b) JOUER LES 4 ATTAQUES
+
+ PC-Internet  (scan de ports)
+      telnet 172.16.0.1 21
+      telnet 172.16.0.1 23
+      telnet 172.16.0.1 445
+      telnet 172.16.0.1 3389
+      telnet 172.16.0.1 8080
+   -> interrompre chaque essai avec Ctrl+Maj+6 puis x
+
+ PC-Invite  (reconnaissance du reseau interne)
+      ping 10.10.10.1
+      ping 10.10.20.1
+      ping 10.10.40.10
+
+ WEB-DMZ  (rebond depuis la DMZ)
+      telnet 10.10.40.10 22
+      ping 10.10.10.10
+
+ ADMIN-TECH  (force brute SSH puis connexion reussie)
+      ssh -l root 10.10.255.2      -> taper 3 faux mots de passe
+      ssh -l admin 10.10.255.2     -> taper Admin123 (connexion reussie)
+      exit
+      ssh -l root 10.10.255.2      -> refaire des faux mots de passe
+                                      jusqu'au refus (blocage automatique)
+
+c) VERIFIER SUR LES EQUIPEMENTS
+
+ Sur FW-SIEGE :
+      show logging | include SEC
+   -> on doit voir : OUTSIDE-IN denied, DMZ-IN denied, LOGIN_FAILED,
+      LOGIN_SUCCESS [user: admin] et QUIET_MODE_ON
+      show login
+   -> juste apres les echecs : "Router presently in Quiet-Mode"
+
+ Sur SW-CORE :
+      show logging | include INVITES-IN
+   -> refus pour 10.10.50.10
+
+d) RECUPERER LES JOURNAUX
+ 1. Sur FW-SIEGE, taper : show logging
+ 2. Clic droit sur la BARRE DE TITRE de PuTTY > Copy All to Clipboard
+ 3. Coller dans le Bloc-notes, enregistrer sous :
+      SOC-Guardian\Logs\FW-SIEGE.txt
+    (le nom du fichier doit etre le nom de l'equipement)
+ 4. Faire pareil sur SW-CORE -> SOC-Guardian\Logs\SW-CORE.txt
+
+e) ANALYSER
+ Dans l'invite de commandes du dossier scripts :
+
+      python soc_guardian_analyse.py ..\Logs\FW-SIEGE.txt ..\Logs\SW-CORE.txt --sortie ..\Rapports\incidents_demo.json
+
+ RESULTAT ATTENDU :
+   4 incidents dates du jour (INC-2026MMJJ-01 a 04) :
+     - scan de ports depuis Internet ............ MOYENNE  (MITRE T1046)
+     - reconnaissance depuis le Wi-Fi invites ... MOYENNE  (MITRE T1018)
+     - rebond depuis la DMZ ..................... CRITIQUE (MITRE T1021)
+     - force brute SSH puis connexion reussie ... CRITIQUE (MITRE T1110 + T1078)
+
+f) CONTRE-TEST (aucune fausse alerte)
+ 1. Sur FW-SIEGE et SW-CORE : clear logging
+ 2. Ne lancer AUCUNE attaque.
+ 3. Recopier les journaux (etape d) et relancer l'analyse (etape e).
+ RESULTAT ATTENDU : 0 incident -> SOC-Guardian ne crie pas au loup.
+
+
+--------------------------------------------------------------
+TEST 3 - AVEC L'IA, LE VRAI "SOC-GUARDIAN" (facultatif)
+--------------------------------------------------------------
+ 1. Dans Claude, creer un Projet et coller le contenu de
+    system_prompt_TechNova.txt dans les instructions.
+ 2. Ajouter Politique_SOC_TechNova.md a la base de connaissances.
+ 3. Envoyer le fichier FW-SIEGE.txt avec la demande :
+      "Analyse ces journaux et redige le rapport d'incident."
+
+ RESULTAT ATTENDU : un rapport au format de la politique :
+   - un resume en 2 lignes ;
+   - un tableau par incident (IP, type, gravite, MITRE) ;
+   - les preuves tirees des journaux ;
+   - les actions recommandees, avec les commandes Cisco ;
+   - une demande de confirmation avant toute modification.
+
+
+--------------------------------------------------------------
+CE QUI PROUVE QUE SOC-GUARDIAN FONCTIONNE
+--------------------------------------------------------------
+ - il detecte les 4 attaques ;
+ - il les classe correctement (MOYENNE / CRITIQUE, bonne technique MITRE) ;
+ - il ne signale rien quand il n'y a rien (contre-test) ;
+ - il ne cite que ce qui figure dans les journaux.
+
+
+--------------------------------------------------------------
+EN CAS DE PROBLEME
+--------------------------------------------------------------
+ - "python" n'est pas reconnu : installer Python 3 (python.org) en cochant
+   "Add Python to PATH", puis rouvrir l'invite de commandes.
+ - 0 evenement analyse : verifier que le fichier contient bien des lignes
+   commencant par la date (ex. ".Nov 20 10:05:12.123 CET: %SEC...") et
+   qu'il porte le nom de l'equipement (FW-SIEGE.txt).
+ - Heures incoherentes : refaire "clock set" sur SRV-DHCP-DNS (et FW-SIEGE).
+ - Pas de LOGIN_FAILED : verifier sur FW-SIEGE "show login" (doit afficher
+   "All failed login is logged").

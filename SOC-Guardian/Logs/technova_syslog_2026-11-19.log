@@ -1,0 +1,34 @@
+Nov 19 14:13:29 FW-SIEGE %SEC-6-IPACCESSLOGP: list OUTSIDE-IN denied tcp 172.16.0.18(47892) -> 172.16.0.1(21), 1 packet
+Nov 19 14:13:53 FW-SIEGE %SEC-6-IPACCESSLOGP: list OUTSIDE-IN denied tcp 172.16.0.18(15315) -> 172.16.0.1(23), 1 packet
+Nov 19 14:13:59 FW-SIEGE %SEC-6-IPACCESSLOGP: list OUTSIDE-IN denied tcp 172.16.0.18(40786) -> 172.16.0.1(25), 1 packet
+Nov 19 14:14:06 FW-SIEGE %SEC-6-IPACCESSLOGP: list OUTSIDE-IN denied tcp 172.16.0.18(25149) -> 172.16.0.1(80), 1 packet
+Nov 19 14:14:12 FW-SIEGE %SEC-6-IPACCESSLOGP: list OUTSIDE-IN denied tcp 172.16.0.18(17771) -> 172.16.0.1(135), 1 packet
+Nov 19 14:14:19 FW-SIEGE %SEC-6-IPACCESSLOGP: list OUTSIDE-IN denied tcp 172.16.0.18(61151) -> 172.16.0.1(443), 1 packet
+Nov 19 14:14:25 FW-SIEGE %SEC-6-IPACCESSLOGP: list OUTSIDE-IN denied tcp 172.16.0.18(49562) -> 172.16.0.1(445), 1 packet
+Nov 19 14:14:32 FW-SIEGE %SEC-6-IPACCESSLOGP: list OUTSIDE-IN denied tcp 172.16.0.18(19078) -> 172.16.0.1(3389), 1 packet
+Nov 19 14:14:39 FW-SIEGE %SEC-6-IPACCESSLOGP: list OUTSIDE-IN denied tcp 172.16.0.18(42073) -> 172.16.0.1(8080), 1 packet
+Nov 19 14:15:12 SW-CORE %SEC-6-IPACCESSLOGDP: list INVITES-IN denied icmp 10.10.50.10 -> 10.10.10.1 (8/0), 1 packet
+Nov 19 14:15:17 SW-CORE %SEC-6-IPACCESSLOGDP: list INVITES-IN denied icmp 10.10.50.10 -> 10.10.20.1 (8/0), 1 packet
+Nov 19 14:15:24 SW-CORE %SEC-6-IPACCESSLOGDP: list INVITES-IN denied icmp 10.10.50.10 -> 10.10.30.1 (8/0), 1 packet
+Nov 19 14:15:33 SW-CORE %SEC-6-IPACCESSLOGDP: list INVITES-IN denied icmp 10.10.50.10 -> 10.10.40.10 (8/0), 1 packet
+Nov 19 14:15:36 FW-SIEGE %SEC-6-IPACCESSLOGP: list DMZ-IN denied tcp 10.10.60.10(48729) -> 10.10.40.10(22), 1 packet
+Nov 19 14:15:40 SW-CORE %SEC-6-IPACCESSLOGDP: list INVITES-IN denied icmp 10.10.50.10 -> 10.10.99.1 (8/0), 1 packet
+Nov 19 14:15:44 FW-SIEGE %SEC-6-IPACCESSLOGP: list DMZ-IN denied tcp 10.10.60.10(42010) -> 10.10.40.10(445), 1 packet
+Nov 19 14:15:48 SW-CORE %SEC-6-IPACCESSLOGP: list INVITES-IN denied tcp 10.10.50.10(43363) -> 10.10.40.10(22), 1 packet
+Nov 19 14:15:51 FW-SIEGE %SEC-6-IPACCESSLOGP: list DMZ-IN denied tcp 10.10.60.10(45992) -> 10.10.255.1(23), 1 packet
+Nov 19 14:15:55 FW-SIEGE %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed]
+Nov 19 14:15:59 FW-SIEGE %SEC-6-IPACCESSLOGDP: list DMZ-IN denied icmp 10.10.60.10 -> 10.10.10.10 (8/0), 1 packet
+Nov 19 14:15:59 FW-SIEGE %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed]
+Nov 19 14:16:03 FW-SIEGE %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: admin] [Source: 10.10.30.5] [localport: 22]
+Nov 19 14:16:18 FW-SIEGE %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed]
+Nov 19 14:16:21 FW-SIEGE %SEC_LOGIN-1-QUIET_MODE_ON: Still timeleft for watching failures is 13 secs, [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed] [ACL: sl_def_acl]
+Nov 19 14:16:21 FW-SIEGE %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed]
+Nov 19 14:16:22 FW-SIEGE %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed]
+Nov 19 14:16:25 FW-SIEGE %SEC_LOGIN-1-QUIET_MODE_ON: Still timeleft for watching failures is 0 secs, [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed] [ACL: sl_def_acl]
+Nov 19 14:16:25 FW-SIEGE %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed]
+Nov 19 14:16:26 FW-SIEGE %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed]
+Nov 19 14:16:29 FW-SIEGE %SEC_LOGIN-1-QUIET_MODE_ON: Still timeleft for watching failures is 0 secs, [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed] [ACL: sl_def_acl]
+Nov 19 14:16:29 FW-SIEGE %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: ] [Source: 10.10.30.5] [localport: 22] [Reason: Login Authentication Failed]
+Nov 19 14:16:36 FW-SIEGE %SEC-6-IPACCESSLOGP: list sl_def_acl denied tcp 10.10.30.5(11491) -> 0.0.0.0(22), 1 packet
+Nov 19 14:18:06 FW-SIEGE %SEC-6-IPACCESSLOGP: list OUTSIDE-IN denied tcp 172.16.0.18(47892) -> 172.16.0.1(21), 3 packets
+Nov 19 14:18:27 FW-SIEGE %SEC_LOGIN-5-QUIET_MODE_OFF: Quiet Mode is OFF, because block period timed out

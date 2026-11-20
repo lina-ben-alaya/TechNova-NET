@@ -1,0 +1,24 @@
+SOC-Guardian - integration au projet TechNova-NET
+=================================================
+SOC-Guardian est un analyste SOC de niveau 1 assiste par IA (projet initial :
+analyse de journaux Linux pour NetSecure). Il a ete adapte au reseau TechNova :
+
+ 1. system_prompt_TechNova.txt   : role, contexte reseau (VLAN, ACL), regles de comportement
+ 2. Politique_SOC_TechNova.md    : regles d'acces R1-R5, seuils de detection D1-D6, actions
+ 3. competence\...\SKILL.md      : reconnaissance des messages Cisco (%SEC-6-IPACCESSLOGP,
+                                   %SEC_LOGIN-4-LOGIN_FAILED, LOGIN_SUCCESS, QUIET_MODE_ON)
+ 4. scripts\soc_guardian_analyse.py : applique D1-D6 et genere incidents.json
+ 5. Logs\ et Rapports\           : journaux de la recette (19/11/2026) et rapport d'incidents
+
+Utilisation avec un assistant IA (Claude) : creer un projet, coller le prompt,
+ajouter la politique en base de connaissances, installer la competence, puis
+fournir un fichier de journaux.
+
+Utilisation sans IA (invite de commandes ouverte dans le dossier scripts) :
+  python soc_guardian_analyse.py ..\Logs\technova_syslog_2026-11-19.log
+  python soc_guardian_analyse.py ..\Logs\FW-SIEGE.txt ..\Logs\SW-CORE.txt --sortie ..\Rapports\incidents_demo.json
+  (FW-SIEGE.txt / SW-CORE.txt = copie brute de "show logging" ; le nom du fichier = nom de l'equipement)
+
+Les scenarios d'attaque sont des exercices defensifs joues sur la maquette GNS3.
+SOC-Guardian propose des actions mais ne modifie jamais un equipement sans
+validation d'un administrateur.

@@ -1,0 +1,22 @@
+show logging
+Syslog logging: enabled (11 messages dropped, 0 messages rate-limited,
+                0 flushes, 0 overruns, xml disabled, filtering disabled)
+    Console logging: level debugging, 21 messages logged, xml disabled,
+                     filtering disabled
+    Monitor logging: level debugging, 0 messages logged, xml disabled,
+                     filtering disabled
+    Buffer logging: level informational, 20 messages logged, xml disabled,
+                    filtering disabled
+    Logging Exception size (4096 bytes)
+    Count and timestamp logging messages: disabled
+
+No active filter modules.
+
+    Trap logging: level informational, 25 message lines logged
+        Logging to 10.10.99.100 (udp port 514, audit disabled, link up), 25 message lines logged, xml disabled,
+               filtering disabled
+
+Log Buffer (32768 bytes):
+
+.Nov 20 10:37:33.551 CET: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: admin] [Source: 10.10.30.5] [localport: 22] at 10:37:33 CET Fri Nov 20 2026
+FW-SIEGE#

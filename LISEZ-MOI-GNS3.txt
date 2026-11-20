@@ -1,0 +1,173 @@
+==============================================================
+ PROJET RESEAU TECHNOVA - VERSION GNS3 (simulation complete)
+ Projet d'integration et infrastructure - ISET Nabeul, RSI31
+==============================================================
+
+CONTENU DU DOSSIER  Bureau\TechNova_GNS3
+  TechNova_GNS3.gns3          : le projet GNS3 (double-clic pour l'ouvrir)
+  project-files\              : disques, NVRAM, VLAN et configs des equipements
+  TechNova_GNS3.gns3project   : export portable (sauvegarde / autre PC)
+  configs\                    : configuration de reference de chaque equipement
+  LISEZ-MOI-GNS3.txt          : ce guide
+
+--------------------------------------------------------------
+1) OUVRIR ET DEMARRER
+--------------------------------------------------------------
+  1. Lancer GNS3 > File > Open project > Bureau\TechNova_GNS3\TechNova_GNS3.gns3
+  2. Cliquer sur "Start all nodes" (triangle vert).
+  3. Attendre 2 a 3 minutes (demarrage des IOS).
+  4. Les PC prennent leur adresse DHCP tout seuls (ip address dhcp).
+     Verifier avec :  show ip interface brief
+  Console : Edit > Preferences > General > Console applications > Edit >
+            "Putty (normal standalone version)".
+  Consoles : double-clic sur un equipement.
+  Mots de passe : console = cisco (PC : aucun) | enable = Cisco123 | SSH = admin / Admin123
+                  cle VPN = TechNova@2026 | Web DMZ : webadmin / Web2026
+
+  Images IOS utilisees (deja copiees dans C:\Users\PC\GNS3\images\IOS) :
+    c7200-spservicesk9-mz.150-1.M.image   (R-ISP, serveurs, ADMIN-TECH)
+    c3640-ik9o3s-mz.image  (IOS 12.4(10) IP/FW/IDS + IPsec : FW-SIEGE, R-AG)
+    c3725-ipbase-mz.124-15.T7.image + NM-16ESW (SW-CORE, SW-ACC1/2, SW-AG)
+  Si GNS3 demande l'image au demarrage, la selectionner dans ce dossier.
+
+--------------------------------------------------------------
+2) EQUIPEMENTS ET ROLES
+--------------------------------------------------------------
+  Nom            Modele GNS3                Role
+  R-ISP          Cisco 7200                 Operateur / Internet simule (8.8.8.8 = DNS)
+  FW-SIEGE       Cisco 3640 (IPsec/FW)      Pare-feu : NAT/PAT, CBAC, ACL, DMZ, VPN, SSH
+  WEB-DMZ        Cisco 7200                 Serveur Web DMZ 10.10.60.10 (index.html)
+  SW-CORE        Cisco 3725 + NM-16ESW      Coeur L3 : SVI, relais DHCP, ACL, EtherChannel
+  SW-ACC1        Cisco 3725 + NM-16ESW      Acces Direction (V10) / Administration (V20)
+  SW-ACC2        Cisco 3725 + NM-16ESW      Acces Technique (V30) / Serveurs (V40) / Invites (V50)
+  SRV-DHCP-DNS   Cisco 7200                 Serveur DHCP (4 pools) + DNS technova.local
+  ADMIN-TECH     Cisco 7200                 Poste d'administration SSH (VLAN 30, 10.10.30.5)
+  SUPERVISION    Cisco 3725 (PC)                      Collecteur Syslog (VLAN 99, 10.10.99.100)
+  R-AG           Cisco 3640 (IPsec/FW)      Routeur agence : 802.1Q, DHCP, NAT, CBAC, VPN
+  SW-AG          Cisco 3725 + NM-16ESW      Acces agence (V10 / V99)
+  PC-Direction, PC-Direction2, PC-Admin, PC-Technique, PC-Invite,
+  PC-Agence1, PC-Agence2 : Cisco 3725 utilise comme PC (client DHCP, sans routage)
+  PC-Internet (172.16.0.18) et SUPERVISION (10.10.99.100) : idem, adresse fixe
+  (Les VPCS de GNS3 2.2.61 plantent sous Windows : consoles "Software caused
+   connection abort". Les PC en IOS sont stables et plus complets.)
+
+--------------------------------------------------------------
+3) CABLAGE
+--------------------------------------------------------------
+  R-ISP Fa0/0      <-> FW-SIEGE Fa0/0      (WAN 172.16.0.0/29)
+  R-ISP Fa1/0      <-> R-AG Fa0/0          (WAN 172.16.0.8/30)
+  R-ISP Fa1/1      <-> PC-Internet         (172.16.0.16/30)
+  FW-SIEGE Fa1/0   <-> SW-CORE Fa0/0       (transit 10.10.255.0/30)
+  FW-SIEGE Fa2/0   <-> WEB-DMZ Fa0/0       (DMZ 10.10.60.0/24)
+  SW-CORE Fa1/0+1/1 = Po1 <-> SW-ACC1 Fa1/14+1/15  (EtherChannel trunk 802.1Q)
+  SW-CORE Fa1/2+1/3 = Po2 <-> SW-ACC2 Fa1/14+1/15  (EtherChannel trunk 802.1Q)
+  SW-ACC1 Fa1/0 PC-Direction | Fa1/1 PC-Direction2 | Fa1/7 PC-Admin | Fa1/13 SUPERVISION
+  SW-ACC2 Fa1/0 PC-Technique | Fa1/1 ADMIN-TECH | Fa1/5 SRV-DHCP-DNS | Fa1/9 PC-Invite
+  R-AG Fa1/0       <-> SW-AG Fa1/15        (trunk 802.1Q VLAN 10/99)
+  SW-AG Fa1/0 PC-Agence1 | Fa1/1 PC-Agence2
+
+--------------------------------------------------------------
+4) PLAN D'ADRESSAGE
+--------------------------------------------------------------
+  VLAN 10 Direction        10.10.10.0/24  GW 10.10.10.1  DHCP .10-.254
+  VLAN 20 Administration   10.10.20.0/24  GW 10.10.20.1  DHCP .10-.254
+  VLAN 30 Technique        10.10.30.0/24  GW 10.10.30.1  DHCP .10-.254 (ADMIN-TECH .5)
+  VLAN 40 Serveurs         10.10.40.0/24  GW 10.10.40.1  SRV-DHCP-DNS .10
+  VLAN 50 Invites          10.10.50.0/24  GW 10.10.50.1  DHCP .10-.254, DNS 8.8.8.8
+  VLAN 60 DMZ              10.10.60.0/24  GW 10.10.60.1 (FW)  WEB-DMZ .10
+  VLAN 99 Management       10.10.99.0/24  GW 10.10.99.1  SW-ACC1 .11 SW-ACC2 .12 Syslog .100
+  VLAN 999                 VLAN natif des trunks (inutilise)
+  Agence V10               10.20.10.0/24  GW 10.20.10.1  DHCP R-AG .10-.254
+  Agence V99               10.20.99.0/24  GW 10.20.99.1  SW-AG .2
+  Transit coeur-FW         10.10.255.0/30 (.1 SW-CORE, .2 FW-SIEGE)
+  WAN                      172.16.0.0/27 : FW .1, R-ISP .2, Web publie .3,
+                           R-ISP .9 / R-AG .10, R-ISP .17 / PC-Internet .18
+
+--------------------------------------------------------------
+5) TESTS DE RECETTE (valides sur la maquette)
+--------------------------------------------------------------
+  Sur chaque PC, noter son adresse :  show ip interface brief
+  (un PC repond en "#" directement, sans mot de passe)
+  T1 Intra-VLAN        PC-Direction : ping <IP de PC-Direction2>  -> !!!!!
+                       PC-Agence1   : ping <IP de PC-Agence2>     -> !!!!!
+  T2 Inter-VLAN        PC-Technique : ping 10.10.40.10            -> !!!!!
+  T3 Etancheite invite PC-Invite : ping 10.10.10.1 / 10.10.40.10  -> U.U.U (ACL INVITES-IN)
+                       PC-Invite : ping 8.8.8.8                   -> !!!!! (Internet)
+  T4 DHCP              PC-xxx : show ip interface brief  (methode DHCP)
+                                show dhcp lease          (serveur, passerelle, DNS)
+  T5 Web DMZ           PC-Internet : more http://webadmin:Web2026@172.16.0.3/index.html
+                                -> affiche la page d'accueil TechNova
+                       PC-Internet : telnet 172.16.0.3 80  -> "Open" (puis Ctrl+Shift+6 x)
+                       PC-Direction : ping web.technova.local -> resolu en 10.10.60.10
+  T6 DMZ -> LAN        WEB-DMZ : ping 10.10.40.10  -> U.U.U (ACL DMZ-IN)
+  T7 Confidentialite   PC-Agence1 : ping 10.10.40.10 (1er ping = negociation IKE)
+     IPsec             Clic droit sur le lien R-ISP <-> R-AG > Start capture (Wireshark)
+                       -> uniquement des paquets ESP (aucun ICMP en clair)
+                       FW-SIEGE : show crypto isakmp sa  (QM_IDLE / ACTIVE)
+                                  show crypto ipsec sa   (encaps / decaps > 0)
+  Bonus Cloisonnement  PC-Technique : ping <IP de PC-Direction> -> U.U.U
+        Direction      PC-Direction : ping <IP de PC-Technique> -> !!!!!
+  Bonus SSH only       ADMIN-TECH : telnet 10.10.255.2   -> Connection refused
+                       ADMIN-TECH : ssh -l admin 10.10.255.2  (Admin123) -> FW-SIEGE#
+  Bonus Redondance     PC-Direction : ping 10.10.40.10 repeat 1000
+                       SW-CORE : int fa1/0 > shutdown  ET  SW-ACC1 : int fa1/14 > shutdown
+                       -> le ping continue (Port-channel), puis "no shutdown"
+
+  Commandes de preuve :
+    FW-SIEGE : show crypto isakmp sa | show crypto ipsec sa | show ip nat translations
+               show ip inspect sessions | show access-lists
+    SW-CORE  : show vlan-switch brief | show interfaces trunk | show etherchannel summary
+               show ip interface brief | show ip route | show access-lists
+    SRV-DHCP-DNS : show ip dhcp binding | show hosts
+    R-AG     : show crypto ipsec sa | show ip dhcp binding
+
+--------------------------------------------------------------
+6) ADAPTATIONS GNS3 / LIMITES (a connaitre pour l'oral)
+--------------------------------------------------------------
+  - Cryptographie : l'IOS 12.4(10) du 3640 offre AES-256 + SHA-1 + DH groupe 5
+    (1536 bits) + PFS groupe 5, en IKEv1. Le cahier des charges vise IKEv2,
+    SHA-256 et DH 14 : necessite un IOS 15.x (ex. vIOS / CSR1000v / ISR4000).
+  - Pare-feu : FW-SIEGE fait de l'inspection d'etat CBAC (ip inspect) en plus
+    des ACL -> les retours sont ouverts dynamiquement. Sur materiel reel :
+    ASA / FortiGate ou Zone-Based Firewall.
+  - Commutateurs : EtherSwitch NM-16ESW. Les VLAN sont dans flash:vlan.dat
+    (cree via "vlan database", conserve dans project-files). Pas de
+    port-security ni de SSH dans l'IOS IP Base : acces distant desactive
+    (transport input none, pas de Telnet), administration console.
+  - Serveurs : DHCP, DNS et Web sont rendus par des routeurs IOS (services
+    "ip dhcp pool", "ip dns server", "ip http server"). Sur materiel reel :
+    Windows Server / Linux (ISC-DHCP, Bind, Apache/Nginx).
+  - Supervision : tous les equipements envoient leur Syslog a 10.10.99.100
+    (VLAN 99). Le poste SUPERVISION ne fait que recevoir : capturer le lien SW-ACC1 Fa1/13
+    pour montrer les messages. En production : Zabbix / Graylog.
+  - Wi-Fi invite represente par un PC dans le VLAN 50.
+
+--------------------------------------------------------------
+7) EN CAS DE SOUCI
+--------------------------------------------------------------
+  - Un PC n'a pas d'adresse : console du PC > conf t > int fa0/0 >
+    shutdown > no shutdown > end  (nouvelle demande DHCP)
+  - Le premier ping agence -> siege echoue : normal (negociation IKE), relancer.
+  - SW-CORE ne route pas (SVI down) : show vlan-switch brief. Si les VLAN ont
+    disparu, les recreer : vlan database / vlan 10 name Direction ... / apply / exit
+  - CPU a 100 % : chaque routeur a un idle-PC deja calcule ; ne demarrer que les
+    equipements utiles si le PC est lent.
+
+--------------------------------------------------------------
+8) SUPERVISION ET DETECTION : SOC-GUARDIAN (test T12)
+--------------------------------------------------------------
+  Dossier SOC-Guardian\ :
+    system_prompt_TechNova.txt     prompt de l'analyste SOC adapte a TechNova
+    Politique_SOC_TechNova.md      regles R1-R5, seuils D1-D6, actions par gravite
+    competence\soc-log-analysis-cisco\SKILL.md   lecture des journaux Cisco IOS
+    scripts\soc_guardian_analyse.py              analyse automatique des journaux
+    Logs\technova_syslog_2026-11-19.log          journaux collectes pendant la recette
+    Rapports\Rapport_incidents_SOC_TechNova_2026-11-19.docx   rapport d'incidents
+  Reglages sur la maquette : login block-for 120 attempts 6 within 60,
+  login on-failure/on-success log, NTP (SRV-DHCP-DNS = ntp master),
+  horodatage en heure locale CET.
+  Si l'heure des equipements est fausse : sur SRV-DHCP-DNS, "clock set HH:MM:SS JJ Mois AAAA".
+  Analyse : dans SOC-Guardian\scripts :
+    python soc_guardian_analyse.py ..\Logs\technova_syslog_2026-11-19.log
+  Resultat : 4 incidents (scan Internet, reconnaissance invite, rebond DMZ,
+  force brute SSH suivie d'une connexion reussie).

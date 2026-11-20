@@ -1,0 +1,26 @@
+# Fichiers de travail GNS3 (lourds : disques et mémoires des routeurs émulés)
+# -> tout le nécessaire est dans TechNova_GNS3.gns3project
+project-files/
+TechNova_GNS3.gns3
+*.gns3.backup
+
+# Images Cisco IOS : soumises à licence, ne jamais les publier
+*.image
+*.bin
+*.qcow2
+
+# Sauvegardes et versions intermédiaires
+*_avant_*.docx
+*_avant_*.pptx
+*.bak
+
+# Fichiers temporaires Office / Windows
+~$*
+*.tmp
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+SOC-Guardian/scripts/incidents.json
